@@ -14,6 +14,8 @@ import {initializeTheme} from './theme.js';
 let gameId = null;
 let hintCount = 0;
 let completedScore = null;
+// Keep the loaded puzzle's difficulty separate from the dropdown, which can change mid-game.
+let currentDifficulty = null;
 
 function setMessage(message, isError) {
   const messageElement = document.getElementById('message');
@@ -40,7 +42,7 @@ function hideScoreEntry() {
 function showScoreEntry(seconds) {
   completedScore = {
     seconds,
-    difficulty: document.getElementById('difficulty').value,
+    difficulty: currentDifficulty,
     hints: hintCount
   };
   document.getElementById('score-entry').hidden = false;
@@ -70,6 +72,7 @@ async function newGame() {
     const difficulty = document.getElementById('difficulty').value;
     const data = await fetchNewGame(difficulty);
     gameId = data.game_id;
+    currentDifficulty = data.difficulty;
     hintCount = 0;
     updateHintCount();
     renderPuzzle(data.puzzle);
