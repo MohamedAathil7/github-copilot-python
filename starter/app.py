@@ -1,5 +1,7 @@
 """Flask application factory."""
 
+import os
+
 from flask import Flask
 
 from game_store import GameStore
@@ -18,4 +20,8 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Applied from Copilot code review.
+    app.run(
+        debug=os.getenv("FLASK_DEBUG", "false").lower()
+        in {"1", "true", "t", "yes", "on"}
+    )

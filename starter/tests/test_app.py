@@ -1,3 +1,4 @@
+import logging
 import uuid
 
 import pytest
@@ -169,3 +170,22 @@ def test_check_does_not_list_empty_cells_as_incorrect(client):
 
     assert response.status_code == 200
     assert response.get_json()["incorrect"] == [[0, 1]]
+
+
+def test_unexpected_exception_returns_json_error(
+    client,
+    monkeypatch,
+    caplog,
+):
+    def fail(_difficulty):
+        raise RuntimeError("unexpected failure")
+
+    monkeypatch.setattr("routes.api.generate_puzzle", fail)
+
+    with caplog.at_level(logging.ERROR):
+        response = client.get("/new")
+
+    assert response.status_code == 500
+    assert response.get_json() == {"error": "Internal server error"}
+    assert "Unexpected exception" in caplog.text
+    assert "unexpected failure" in caplog.text

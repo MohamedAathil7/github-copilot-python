@@ -17,6 +17,14 @@ from sudoku import generate_puzzle
 api = Blueprint("api", __name__)
 
 
+# Applied from Copilot code review.
+@api.errorhandler(Exception)
+def handle_unexpected_exception(error: Exception) -> tuple[Response, int]:
+    """Return a JSON response for an unexpected exception."""
+    current_app.logger.exception("Unexpected exception", exc_info=error)
+    return jsonify({"error": "Internal server error"}), 500
+
+
 def _is_valid_board(board: object) -> bool:
     """Return whether a board has valid 9x9 Sudoku cell values."""
     if not isinstance(board, list) or len(board) != 9:
