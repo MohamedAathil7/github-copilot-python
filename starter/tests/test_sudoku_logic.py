@@ -1,6 +1,7 @@
 import pytest
 
-from sudoku_logic import create_empty_board, generate_puzzle, is_safe
+from sudoku.board import create_empty_board, is_safe
+from sudoku.generator import generate_puzzle
 
 
 def assert_valid_completed_grid(grid):
