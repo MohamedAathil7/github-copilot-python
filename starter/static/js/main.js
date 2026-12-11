@@ -7,10 +7,12 @@ import {
   readBoard,
   renderPuzzle
 } from './board.js';
+import * as scoreboard from './scoreboard.js';
 import * as timer from './timer.js';
 
 let gameId = null;
 let hintCount = 0;
+let completedScore = null;
 
 function setMessage(message, isError) {
   const messageElement = document.getElementById('message');
@@ -28,6 +30,39 @@ function updateHintCount() {
   document.getElementById('hint-count').textContent = `Hints: ${hintCount}`;
 }
 
+function hideScoreEntry() {
+  document.getElementById('score-entry').hidden = true;
+  completedScore = null;
+}
+
+function showScoreEntry(seconds) {
+  completedScore = {
+    seconds,
+    difficulty: document.getElementById('difficulty').value,
+    hints: hintCount
+  };
+  document.getElementById('score-entry').hidden = false;
+  document.getElementById('score-name').focus();
+}
+
+function saveScore(event) {
+  event.preventDefault();
+  if (completedScore === null) {
+    return;
+  }
+
+  scoreboard.addScore({
+    name: document.getElementById('score-name').value,
+    seconds: completedScore.seconds,
+    difficulty: completedScore.difficulty,
+    hints: completedScore.hints,
+    date: new Date().toISOString()
+  });
+  scoreboard.render(document.getElementById('scoreboard-body'));
+  document.getElementById('score-name').value = '';
+  hideScoreEntry();
+}
+
 async function newGame() {
   try {
     const difficulty = document.getElementById('difficulty').value;
@@ -38,6 +73,7 @@ async function newGame() {
     renderPuzzle(data.puzzle);
     timer.start();
     setMessage('', false);
+    hideScoreEntry();
   } catch (error) {
     setMessage(error.message, true);
   }
@@ -49,10 +85,16 @@ async function checkCurrentSolution() {
     markIncorrectCells(data.incorrect);
     if (data.complete) {
       timer.stop();
+      const seconds = timer.elapsedSeconds();
       setMessage(
-        `Solved in ${formatElapsed(timer.elapsedSeconds())} with ${hintCount} hints`,
+        `Solved in ${formatElapsed(seconds)} with ${hintCount} hints`,
         false
       );
+      if (scoreboard.qualifies(seconds, hintCount)) {
+        showScoreEntry(seconds);
+      } else {
+        hideScoreEntry();
+      }
     } else if (data.incorrect.length === 0) {
       setMessage('No incorrect cells yet.', false);
     } else {
@@ -84,8 +126,10 @@ async function requestHint() {
 
 window.addEventListener('load', () => {
   initializeBoard(checkIfComplete);
+  scoreboard.render(document.getElementById('scoreboard-body'));
   document.getElementById('new-game').addEventListener('click', newGame);
   document.getElementById('hint').addEventListener('click', requestHint);
+  document.getElementById('score-entry').addEventListener('submit', saveScore);
   document
     .getElementById('check-solution')
     .addEventListener('click', checkCurrentSolution);

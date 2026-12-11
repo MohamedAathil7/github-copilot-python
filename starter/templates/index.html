@@ -22,6 +22,26 @@
     <span id="hint-count">Hints: 0</span>
     <span id="message"></span>
   </div>
+  <section class="scoreboard">
+    <h2>Top 10 Fastest Times</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Name</th>
+          <th>Time (m:ss)</th>
+          <th>Level</th>
+          <th>Hints</th>
+        </tr>
+      </thead>
+      <tbody id="scoreboard-body"></tbody>
+    </table>
+    <form id="score-entry" hidden>
+      <label for="score-name">Name</label>
+      <input id="score-name" type="text" maxlength="20">
+      <button type="submit">Save</button>
+    </form>
+  </section>
   <script type="module" src="/static/js/main.js"></script>
 </body>
 </html>
