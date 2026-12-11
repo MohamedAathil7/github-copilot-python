@@ -16,7 +16,8 @@ function setMessage(message, isError) {
 
 async function newGame() {
   try {
-    const data = await fetchNewGame();
+    const difficulty = document.getElementById('difficulty').value;
+    const data = await fetchNewGame(difficulty);
     gameId = data.game_id;
     renderPuzzle(data.puzzle);
     setMessage('', false);

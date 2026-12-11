@@ -1,6 +1,6 @@
-export async function fetchNewGame() {
+export async function fetchNewGame(difficulty) {
   try {
-    const response = await fetch('/new');
+    const response = await fetch(`/new?difficulty=${encodeURIComponent(difficulty)}`);
     const data = await response.json();
     if (!response.ok) {
       throw new Error(data.error || 'Unable to start a new game.');

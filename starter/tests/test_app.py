@@ -12,6 +12,14 @@ def test_get_new_returns_200_and_9_by_9_puzzle(client):
     puzzle = data["puzzle"]
     assert len(puzzle) == 9
     assert all(len(row) == 9 for row in puzzle)
+    assert data["difficulty"] == "medium"
+
+
+def test_get_new_with_difficulty_returns_400_for_unknown_value(client):
+    response = client.get("/new?difficulty=bogus")
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "Unknown difficulty: bogus"}
 
 
 def test_check_before_game_returns_400(client):

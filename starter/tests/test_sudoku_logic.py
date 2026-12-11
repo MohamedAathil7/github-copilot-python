@@ -2,6 +2,7 @@ import pytest
 
 from sudoku.board import create_empty_board, is_safe
 from sudoku.generator import generate_puzzle
+from sudoku.solver import count_solutions
 
 
 def assert_valid_completed_grid(grid):
@@ -53,6 +54,32 @@ def test_generated_puzzle_matches_solution_and_has_requested_clues():
         for row in range(9)
         for column in range(9)
     )
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "expected_clues"),
+    [
+        ("easy", 40),
+        ("medium", 32),
+        ("hard", 26),
+    ],
+)
+def test_generated_difficulty_puzzle_is_unique(difficulty, expected_clues):
+    puzzle, solution = generate_puzzle(difficulty)
+
+    assert sum(cell != 0 for row in puzzle for cell in row) == expected_clues
+    assert count_solutions(puzzle) == 1
+    assert all(
+        puzzle[row][column] == 0
+        or puzzle[row][column] == solution[row][column]
+        for row in range(9)
+        for column in range(9)
+    )
+
+
+def test_unknown_difficulty_raises_value_error():
+    with pytest.raises(ValueError):
+        generate_puzzle("bogus")
 
 
 @pytest.mark.parametrize(

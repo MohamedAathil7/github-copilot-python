@@ -42,10 +42,18 @@ def index() -> str:
 @api.route("/new")
 def new_game() -> Response:
     """Create a new game and return its puzzle."""
-    clues = int(request.args.get("clues", 35))
-    puzzle, solution = generate_puzzle(clues)
+    difficulty = request.args.get("difficulty", "medium")
+    try:
+        puzzle, solution = generate_puzzle(difficulty)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
     game_id = current_app.extensions["game_store"].add_game(puzzle, solution)
-    return jsonify({"game_id": game_id, "puzzle": puzzle})
+    return jsonify({
+        "game_id": game_id,
+        "puzzle": puzzle,
+        "difficulty": difficulty,
+    })
 
 
 @api.route("/check", methods=["POST"])
