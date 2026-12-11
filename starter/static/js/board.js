@@ -1,6 +1,6 @@
 const SIZE = 9;
 
-export function initializeBoard() {
+export function initializeBoard(onAutoCheck) {
   const boardElement = document.getElementById('sudoku-board');
 
   boardElement.addEventListener('input', (event) => {
@@ -10,6 +10,9 @@ export function initializeBoard() {
 
     event.target.value = event.target.value.replace(/[^1-9]/g, '');
     updateConflictClasses(boardElement);
+    if (onAutoCheck && isBoardReadyForCheck()) {
+      onAutoCheck();
+    }
   });
 
   boardElement.addEventListener('keydown', (event) => {
@@ -142,6 +145,22 @@ export function readBoard() {
   return board;
 }
 
+export function isBoardReadyForCheck() {
+  const board = readBoard();
+  const isFull = board.every((row) => row.every((value) => value !== 0));
+  return isFull && findConflicts(board).length === 0;
+}
+
+export function applyHint(row, col, value) {
+  const input = document.querySelector(
+    `#sudoku-board [data-row="${row}"][data-col="${col}"]`
+  );
+  input.value = value;
+  input.readOnly = true;
+  input.classList.remove('incorrect', 'conflict');
+  input.classList.add('hint', 'prefilled');
+}
+
 export function markIncorrectCells(incorrect) {
   const inputs = document.querySelectorAll('#sudoku-board .sudoku-cell');
   const incorrectCells = new Set(
@@ -149,9 +168,9 @@ export function markIncorrectCells(incorrect) {
   );
 
   inputs.forEach((input, index) => {
-    if (input.readOnly) {
-      return;
-    }
-    input.classList.toggle('incorrect', incorrectCells.has(index));
+    input.classList.toggle(
+      'incorrect',
+      !input.readOnly && incorrectCells.has(index)
+    );
   });
 }

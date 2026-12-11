@@ -93,3 +93,69 @@ def test_check_unknown_game_id_returns_404(client):
 
     assert response.status_code == 404
     assert response.get_json() == {"error": "Unknown game_id"}
+
+
+def test_hint_returns_empty_cell_with_correct_value(client):
+    new_response = client.get("/new")
+    game_id = new_response.get_json()["game_id"]
+    puzzle = new_response.get_json()["puzzle"]
+    game_store = client.application.extensions["game_store"]
+    solution = game_store.get_game(game_id)["solution"]
+
+    response = client.post(
+        "/hint",
+        json={"game_id": game_id, "board": puzzle},
+    )
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert puzzle[data["row"]][data["col"]] == 0
+    assert data["value"] == solution[data["row"]][data["col"]]
+    assert game_store.get_game(game_id)["hint_count"] == 1
+
+
+def test_hint_on_full_board_returns_400(client):
+    new_response = client.get("/new")
+    game_id = new_response.get_json()["game_id"]
+    solution = client.application.extensions["game_store"].get_game(
+        game_id
+    )["solution"]
+
+    response = client.post(
+        "/hint",
+        json={"game_id": game_id, "board": solution},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "Board is full"}
+
+
+def test_hint_with_unknown_game_returns_404(client):
+    response = client.post(
+        "/hint",
+        json={
+            "game_id": str(uuid.uuid4()),
+            "board": [[0] * 9 for _ in range(9)],
+        },
+    )
+
+    assert response.status_code == 404
+    assert response.get_json() == {"error": "Unknown game_id"}
+
+
+def test_check_does_not_list_empty_cells_as_incorrect(client):
+    new_response = client.get("/new")
+    game_id = new_response.get_json()["game_id"]
+    game_store = client.application.extensions["game_store"]
+    solution = game_store.get_game(game_id)["solution"]
+    board = [row[:] for row in solution]
+    board[0][0] = 0
+    board[0][1] = solution[0][1] % 9 + 1
+
+    response = client.post(
+        "/check",
+        json={"game_id": game_id, "board": board},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["incorrect"] == [[0, 1]]

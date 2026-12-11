@@ -42,6 +42,10 @@ h1 {
     color: #333;
 }
 
+.sudoku-cell.hint {
+    background: #b2dfdb;
+}
+
 .sudoku-cell.incorrect {
     background: #ffcdd2;
 }

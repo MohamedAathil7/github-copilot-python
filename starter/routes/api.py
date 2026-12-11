@@ -1,5 +1,7 @@
 """Sudoku API routes."""
 
+import random
+
 from flask import (
     Blueprint,
     Response,
@@ -86,3 +88,39 @@ def check_solution() -> Response | tuple[Response, int]:
         and not incorrect
     )
     return jsonify({"incorrect": incorrect, "complete": complete})
+
+
+@api.route("/hint", methods=["POST"])
+def hint() -> Response | tuple[Response, int]:
+    """Return a solution value for a random empty submitted cell."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Missing or invalid JSON"}), 400
+
+    game_id = data.get("game_id")
+    board = data.get("board")
+    if not isinstance(game_id, str) or not game_id:
+        return jsonify({"error": "Missing or invalid game_id"}), 400
+    if not _is_valid_board(board):
+        return jsonify({"error": "Missing or invalid board"}), 400
+
+    game = current_app.extensions["game_store"].get_game(game_id)
+    if game is None:
+        return jsonify({"error": "Unknown game_id"}), 404
+
+    empty_cells = [
+        (row, col)
+        for row in range(9)
+        for col in range(9)
+        if board[row][col] == 0
+    ]
+    if not empty_cells:
+        return jsonify({"error": "Board is full"}), 400
+
+    row, col = random.choice(empty_cells)
+    current_app.extensions["game_store"].increment_hint_count(game_id)
+    return jsonify({
+        "row": row,
+        "col": col,
+        "value": game["solution"][row][col],
+    })
