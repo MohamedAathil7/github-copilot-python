@@ -3,6 +3,16 @@ import uuid
 import pytest
 
 
+def test_index_includes_theme_toggle(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'id="theme-toggle"' in html
+    assert 'aria-pressed="false"' in html
+    assert 'aria-label="Switch to dark theme"' in html
+
+
 def test_get_new_returns_200_and_9_by_9_puzzle(client):
     response = client.get("/new")
 

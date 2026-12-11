@@ -1,110 +1,246 @@
+:root {
+    --page-bg: #f4f4f4;
+    --text-color: #212121;
+    --heading-color: #212121;
+    --board-border: #333333;
+    --board-bg: #ffffff;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --cell-bg: #fafafa;
+    --cell-bg-alt: #f0f0f0;
+    --cell-border: #aaaaaa;
+    --cell-text: #212121;
+    --cell-focus-bg: #d6f0f3;
+    --prefilled-bg: #d8d8d8;
+    --prefilled-bg-alt: #cccccc;
+    --prefilled-text: #212121;
+    --hint-bg: #b2dfdb;
+    --hint-text: #17332e;
+    --incorrect-bg: #ffcdd2;
+    --incorrect-text: #6b1c23;
+    --conflict-bg: #ffcdd2;
+    --conflict-text: #6b1c23;
+    --button-bg: #075ea8;
+    --button-text: #ffffff;
+    --button-hover-bg: #064a82;
+    --toggle-bg: #075ea8;
+    --toggle-text: #ffffff;
+    --toggle-hover-bg: #064a82;
+    --error-text: #b71c1c;
+    --success-text: #1b5e20;
+    --table-bg: #ffffff;
+    --table-border: #aaaaaa;
+    --input-bg: #ffffff;
+    --input-text: #212121;
+}
+
+html[data-theme="dark"] {
+    --page-bg: #121212;
+    --text-color: #f5f5f5;
+    --heading-color: #f5f5f5;
+    --board-border: #d6d6d6;
+    --board-bg: #1e1e1e;
+    --shadow-color: rgba(0, 0, 0, 0.55);
+    --cell-bg: #262626;
+    --cell-bg-alt: #303030;
+    --cell-border: #777777;
+    --cell-text: #f5f5f5;
+    --cell-focus-bg: #1f4c56;
+    --prefilled-bg: #424242;
+    --prefilled-bg-alt: #4a4a4a;
+    --prefilled-text: #ffffff;
+    --hint-bg: #1f5e55;
+    --hint-text: #ffffff;
+    --incorrect-bg: #7a2630;
+    --incorrect-text: #ffffff;
+    --conflict-bg: #7a2630;
+    --conflict-text: #ffffff;
+    --button-bg: #90caf9;
+    --button-text: #111111;
+    --button-hover-bg: #bbdefb;
+    --toggle-bg: #90caf9;
+    --toggle-text: #111111;
+    --toggle-hover-bg: #bbdefb;
+    --error-text: #ff8a80;
+    --success-text: #81c784;
+    --table-bg: #1e1e1e;
+    --table-border: #777777;
+    --input-bg: #262626;
+    --input-text: #f5f5f5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
-    background: #f4f4f4;
+    background: var(--page-bg);
+    color: var(--text-color);
     text-align: center;
     margin: 0;
-    padding: 0;
+    padding: 0 16px;
 }
 
 h1 {
     margin-top: 30px;
-    color: #333;
+    color: var(--heading-color);
+}
+
+#theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: var(--toggle-bg);
+    color: var(--toggle-text);
+    font-size: 1.25rem;
+}
+
+#theme-toggle:hover {
+    background: var(--toggle-hover-bg);
 }
 
 #sudoku-board {
-    display: inline-grid;
-    grid-template-columns: repeat(9, 42px);
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    width: min(92vw, 480px);
+    aspect-ratio: 1;
     margin: 30px auto;
-    border: 4px solid #333;
-    background: #fff;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border: 4px solid var(--board-border);
+    background: var(--board-bg);
+    box-shadow: 0 2px 8px var(--shadow-color);
 }
 
 .sudoku-cell {
-    box-sizing: border-box;
-    width: 42px;
-    height: 42px;
-    border: 1px solid #bbb;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    border: 1px solid var(--cell-border);
     text-align: center;
-    font-size: 20px;
+    font-size: clamp(1rem, 5vw, 2rem);
     outline: none;
-    background: #fafafa;
+    background: var(--cell-bg);
+    color: var(--cell-text);
     transition: background 0.2s;
 }
 
+.sudoku-cell.box-alt {
+    background: var(--cell-bg-alt);
+}
+
 .sudoku-cell:focus {
-    background: #e0f7fa;
+    background: var(--cell-focus-bg);
 }
 
 .sudoku-cell.prefilled {
-    background: #e0e0e0;
+    background: var(--prefilled-bg);
     font-weight: bold;
-    color: #333;
+    color: var(--prefilled-text);
+}
+
+.sudoku-cell.prefilled.box-alt {
+    background: var(--prefilled-bg-alt);
 }
 
 .sudoku-cell.hint {
-    background: #b2dfdb;
+    background: var(--hint-bg);
+    color: var(--hint-text);
 }
 
 .sudoku-cell.incorrect {
-    background: #ffcdd2;
+    background: var(--incorrect-bg);
+    color: var(--incorrect-text);
 }
 
 .sudoku-cell.conflict {
-    background: #ffcdd2;
+    background: var(--conflict-bg);
+    color: var(--conflict-text);
 }
 
 .sudoku-cell:nth-child(9n + 3),
 .sudoku-cell:nth-child(9n + 6) {
-    border-right: 3px solid #333;
+    box-shadow: inset -3px 0 0 var(--board-border);
 }
 
 .sudoku-cell:nth-child(n + 19):nth-child(-n + 27),
 .sudoku-cell:nth-child(n + 46):nth-child(-n + 54) {
-    border-bottom: 3px solid #333;
+    box-shadow: inset 0 -3px 0 var(--board-border);
+}
+
+.sudoku-cell:nth-child(9n + 3):nth-child(n + 19):nth-child(-n + 27),
+.sudoku-cell:nth-child(9n + 3):nth-child(n + 46):nth-child(-n + 54),
+.sudoku-cell:nth-child(9n + 6):nth-child(n + 19):nth-child(-n + 27),
+.sudoku-cell:nth-child(9n + 6):nth-child(n + 46):nth-child(-n + 54) {
+    box-shadow:
+        inset -3px 0 0 var(--board-border),
+        inset 0 -3px 0 var(--board-border);
 }
 
 .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    width: min(92vw, 680px);
     margin: 20px auto;
 }
 
 button {
     padding: 8px 18px;
-    margin: 0 8px;
+    margin: 0;
     font-size: 16px;
     border: none;
-    background: #1976d2;
-    color: #fff;
+    background: var(--button-bg);
+    color: var(--button-text);
     border-radius: 4px;
     cursor: pointer;
     transition: background 0.2s;
 }
 
 button:hover {
-    background: #1565c0;
+    background: var(--button-hover-bg);
+}
+
+select,
+input {
+    background: var(--input-bg);
+    color: var(--input-text);
 }
 
 #message {
-    margin-left: 20px;
     font-size: 16px;
-    color: #d32f2f;
+}
+
+#message.error {
+    color: var(--error-text);
+}
+
+#message.success {
+    color: var(--success-text);
 }
 
 .scoreboard {
+    width: min(92vw, 600px);
     margin: 30px auto;
-    max-width: 600px;
 }
 
 .scoreboard table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
-    background: #fff;
+    background: var(--table-bg);
 }
 
 .scoreboard th,
 .scoreboard td {
-    padding: 8px;
-    border: 1px solid #bbb;
+    padding: 8px 4px;
+    border: 1px solid var(--table-border);
+    overflow-wrap: anywhere;
 }
 
 #score-entry {
@@ -114,4 +250,26 @@ button:hover {
 #score-entry input {
     padding: 7px;
     font-size: 16px;
+    max-width: 100%;
+}
+
+@media (max-width: 360px) {
+    body {
+        padding: 0 8px;
+    }
+
+    #theme-toggle {
+        top: 8px;
+        right: 8px;
+    }
+
+    .controls {
+        gap: 8px;
+    }
+
+    .scoreboard th,
+    .scoreboard td {
+        padding: 6px 2px;
+        font-size: 0.875rem;
+    }
 }

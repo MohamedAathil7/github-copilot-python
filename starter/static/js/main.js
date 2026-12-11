@@ -9,6 +9,7 @@ import {
 } from './board.js';
 import * as scoreboard from './scoreboard.js';
 import * as timer from './timer.js';
+import {initializeTheme} from './theme.js';
 
 let gameId = null;
 let hintCount = 0;
@@ -16,7 +17,8 @@ let completedScore = null;
 
 function setMessage(message, isError) {
   const messageElement = document.getElementById('message');
-  messageElement.style.color = isError ? '#d32f2f' : '#388e3c';
+  messageElement.classList.toggle('error', isError);
+  messageElement.classList.toggle('success', !isError);
   messageElement.textContent = message;
 }
 
@@ -125,6 +127,7 @@ async function requestHint() {
 }
 
 window.addEventListener('load', () => {
+  initializeTheme();
   initializeBoard(checkIfComplete);
   scoreboard.render(document.getElementById('scoreboard-body'));
   document.getElementById('new-game').addEventListener('click', newGame);

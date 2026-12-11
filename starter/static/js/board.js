@@ -103,6 +103,12 @@ export function renderPuzzle(puzzle) {
       input.maxLength = 1;
       input.autocomplete = 'off';
       input.className = 'sudoku-cell';
+      if (
+        (Math.floor(row / 3) + Math.floor(col / 3)) % 2 ===
+        1
+      ) {
+        input.classList.add('box-alt');
+      }
       input.dataset.row = row;
       input.dataset.col = col;
       input.setAttribute(
